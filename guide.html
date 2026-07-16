@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI로 게임 만들 때 돈 아끼는 법 — 킹콩을 예로</title>
+<style>
+  :root{
+    --bg:#0c0c14; --panel:#171722; --panel2:#1f1f2e; --line:#2e2e42;
+    --ink:#e6e6ef; --ink2:#b0b0c4; --muted:#7c7c94;
+    --red:#ff5147; --yellow:#ffd23c; --cyan:#37c8f0; --green:#5ce08a;
+    /* 검증된 데이터 색 (색맹 안전, 어두운 배경용) */
+    --d-blue:#3987e5; --d-yellow:#c98500; --d-red:#e66767;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);}
+  body{
+    font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+    color:var(--ink); line-height:1.75; font-size:17px;
+    background:radial-gradient(ellipse at 50% -10%,#1a1a2e 0%,#0c0c14 60%);
+    padding:0 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  /* 상단 마퀴 (오락실 간판 느낌) */
+  header{text-align:center;padding:46px 0 30px;}
+  .marq{font-weight:900;font-size:clamp(26px,6vw,40px);letter-spacing:3px;
+    color:var(--red);text-shadow:0 0 18px rgba(255,81,71,.5),3px 3px 0 #6d0000;
+    margin:0;line-height:1.2;}
+  .marq b{color:var(--yellow);text-shadow:0 0 18px rgba(255,210,60,.5),3px 3px 0 #6b5200;}
+  .sub{color:var(--ink2);margin-top:14px;font-size:16px;}
+  .coin{display:inline-block;margin-top:18px;color:var(--cyan);font-weight:700;
+    letter-spacing:1px;font-size:14px;border:1px solid var(--line);
+    padding:6px 14px;border-radius:20px;background:#0e0e18;}
+
+  /* 섹션 */
+  section{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:26px 26px 28px;margin:18px 0;box-shadow:0 6px 30px rgba(0,0,0,.3);}
+  .stage{display:flex;align-items:center;gap:12px;margin:0 0 6px;}
+  .badge{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    font-weight:900;font-size:17px;color:#0c0c14;font-family:ui-monospace,monospace;}
+  h2{font-size:22px;font-weight:800;margin:0;color:var(--ink);letter-spacing:-.2px;}
+  .lead{color:var(--ink2);margin:2px 0 20px;font-size:15.5px;}
+  h3{font-size:18px;margin:26px 0 8px;color:var(--yellow);font-weight:800;}
+  p{margin:12px 0;}
+  strong{color:#fff;}
+  .hi{color:var(--cyan);font-weight:700;}
+  .hiy{color:var(--yellow);font-weight:700;}
+
+  /* 비유 박스 */
+  .ex{border-left:4px solid var(--cyan);background:#101020;border-radius:0 12px 12px 0;
+    padding:14px 18px;margin:14px 0;}
+  .ex .tag{display:inline-block;font-size:12px;font-weight:800;color:#0c0c14;
+    background:var(--cyan);padding:1px 9px;border-radius:11px;letter-spacing:1px;
+    margin-bottom:6px;}
+  .ex p{margin:6px 0 0;color:var(--ink);font-size:16px;}
+  .kk{border-left:4px solid var(--yellow);background:#16130a;border-radius:0 12px 12px 0;
+    padding:14px 18px;margin:14px 0;}
+  .kk .tag{display:inline-block;font-size:12px;font-weight:800;color:#0c0c14;
+    background:var(--yellow);padding:1px 9px;border-radius:11px;letter-spacing:1px;
+    margin-bottom:6px;}
+  .kk p{margin:6px 0 0;color:var(--ink);font-size:16px;}
+
+  /* 기본 개념 3칸 */
+  .basics{display:grid;gap:12px;}
+  .basic{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .basic h4{margin:0 0 4px;font-size:16.5px;color:var(--cyan);}
+  .basic p{margin:0;font-size:15.5px;color:var(--ink2);}
+  .basic p b{color:#fff;}
+
+  /* 절감법 카드 */
+  .tip{border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0;
+    background:linear-gradient(180deg,#1b1b28,#171722);}
+  .tip-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  .tip-no{font-family:ui-monospace,monospace;font-weight:900;color:var(--red);font-size:15px;}
+  .tip-title{font-size:19px;font-weight:800;color:#fff;}
+  .tip-save{margin-left:auto;font-size:13px;font-weight:800;color:var(--green);
+    background:#0e1c12;border:1px solid #24502f;padding:2px 10px;border-radius:20px;white-space:nowrap;}
+  .tip>p:first-of-type{color:var(--ink2);margin-top:8px;}
+
+  /* 데이터 시각화 */
+  .figure{margin:22px 0 8px;}
+  .fig-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:3px;}
+  .fig-note{font-size:13px;color:var(--muted);margin:0 0 14px;}
+  .propbar{display:flex;height:44px;border-radius:8px;overflow:hidden;gap:2px;background:var(--bg);}
+  .propbar>div{display:flex;align-items:center;justify-content:center;font-weight:800;
+    font-size:14px;color:#fff;min-width:0;}
+  .leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:14px;color:var(--ink2);}
+  .leg span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:12px;height:12px;border-radius:3px;flex:none;}
+
+  .bars{display:grid;gap:11px;margin-top:6px;}
+  .barrow{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px;}
+  .barlab{font-size:14px;color:var(--ink2);text-align:right;line-height:1.35;}
+  .barlab b{color:#fff;display:block;font-size:14px;}
+  .bartrack{background:#0e0e18;border-radius:0 6px 6px 0;height:30px;position:relative;}
+  .barfill{height:100%;border-radius:0 6px 6px 0;display:flex;align-items:center;
+    justify-content:flex-end;padding-right:10px;font-weight:800;font-size:13.5px;color:#fff;
+    white-space:nowrap;min-width:54px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
+
+  /* 요약 표 */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;font-size:15px;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .tbl th,.tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);}
+  .tbl th{background:#20202f;color:var(--cyan);font-weight:800;font-size:14px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl td:first-child{color:var(--ink2);}
+  .tbl td b{color:#fff;}
+  .tbl .best td{background:#0e1c12;}
+  .cell-sub{color:var(--muted);font-size:12px;font-weight:600;}
+  .tbl td b{font-size:15px;}
+
+  .kicker{text-align:center;color:var(--muted);font-size:13.5px;margin:34px 0 0;
+    letter-spacing:.5px;}
+  .disc{color:var(--muted);font-size:12.5px;margin-top:8px;text-align:center;}
+  @media(max-width:520px){
+    .barrow{grid-template-columns:110px 1fr;}
+    section{padding:22px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1 class="marq">돈 아끼는 법<b>$</b></h1>
+  <div class="sub">AI로 게임 같은 걸 만들 때, 비용을 줄이는 법 — 우리가 만든 <b style="color:#fff">킹콩</b>을 예로</div>
+  <div class="coin">어려운 말은 전부 쉽게 풀었어요</div>
+</header>
+
+<section>
+  <div class="stage"><span class="badge" style="background:var(--cyan)">i</span>
+    <h2>들어가기 전에</h2></div>
+  <p class="lead">지난번에 킹콩 게임을 만들면서 "얼마나 들었나"를 같이 봤죠.
+    이 문서는 <strong>다음에 비슷한 걸 또 만든다면 어떻게 하면 더 싸게 할 수 있는지</strong>를
+    정리한 거예요.</p>
+  <p>AI 요금 이야기는 낯선 단어가 많아서 어렵게 느껴지는데, 사실 원리는
+    <strong>택시비나 복사비랑 똑같습니다.</strong> 그래서 전문 용어 대신
+    일상적인 비유로 하나씩 풀어볼게요. 급하면 맨 아래
+    <span class="hi">'한눈에 정리'</span>만 봐도 됩니다.</p>
+</section>
+
+<!-- 1부: 기본 개념 -->
+<section>
+  <div class="stage"><span class="badge" style="background:var(--yellow)">1</span>
+    <h2>먼저, 딱 3가지만 알면 돼요</h2></div>
+  <p class="lead">이것만 이해하면 나머지는 술술 읽힙니다.</p>
+
+  <div class="basics">
+    <div class="basic">
+      <h4>① 토큰 = AI의 요금 미터기</h4>
+      <p>택시가 거리로 요금을 재듯, AI는 <b>글자(단어) 수</b>로 요금을 잽니다.
+        이 글자 단위를 '토큰'이라고 불러요. 주고받는 글자가 많을수록 미터기가 올라갑니다.</p>
+    </div>
+    <div class="basic">
+      <h4>② 읽기보다 '쓰기'가 비싸다</h4>
+      <p>AI가 <b>내 말을 읽는 것</b>보다 <b>답을 써내는 것</b>이 약 5배 비쌉니다.
+        식당으로 치면 메뉴 보는 건 공짜인데 요리는 돈 받는 것과 비슷해요.</p>
+    </div>
+    <div class="basic">
+      <h4>③ 대화가 길수록 비싸진다</h4>
+      <p>AI는 새 부탁을 받을 때마다 <b>그때까지의 대화를 처음부터 다시 훑어봅니다.</b>
+        회의에 늦게 온 사람한테 매번 처음부터 다시 설명하는 것과 같아요. 그래서 길어질수록 부담이 커집니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2부: 돈이 어디 들었나 -->
+<section>
+  <div class="stage"><span class="badge" style="background:var(--red)">2</span>
+    <h2>킹콩엔 돈이 '어디에' 들었나</h2></div>
+  <p class="lead">돈을 아끼려면 먼저 어디서 쓰였는지 알아야겠죠. 이번 게임은 이런 비율이었어요.</p>
+
+  <div class="figure">
+    <div class="fig-title">킹콩 제작 비용의 쓰임새</div>
+    <p class="fig-note">전체를 100으로 봤을 때의 대략적인 비율</p>
+    <div class="propbar">
+      <div style="flex:30;background:var(--d-blue)">30%</div>
+      <div style="flex:50;background:var(--d-yellow)">50%</div>
+      <div style="flex:20;background:var(--d-red)">20%</div>
+    </div>
+    <div class="leg">
+      <span><i class="dot" style="background:var(--d-blue)"></i>코드 만들기 · 30%</span>
+      <span><i class="dot" style="background:var(--d-yellow)"></i>테스트하고 고치기 · 50%</span>
+      <span><i class="dot" style="background:var(--d-red)"></i>대화 다시 읽기 · 20%</span>
+    </div>
+  </div>
+
+  <p>놀랍게도 <strong>게임 코드를 짜는 일 자체는 3분의 1밖에 안 돼요.</strong>
+    가장 큰 덩어리는 <span class="hiy">'만들고 → 실행해보고 → 고치고'를 반복하며 확인하는 일(50%)</span>이었습니다.
+    사다리 타기, 점프 점수, 엘리베이터가 제대로 도는지 일일이 돌려보고 화면을 확인했거든요.
+    덕분에 버그 없는 게임이 나왔지만, 비용의 절반이 여기서 나왔다는 뜻이기도 해요.</p>
+  <p>그러니 <strong>돈을 아끼는 핵심은 이 '확인하는 일'과 '다시 읽는 일'을 똑똑하게 줄이는 것</strong>입니다.
+    아래 방법들이 정확히 그걸 노려요.</p>
+</section>
+
+<!-- 3부: 절감법 -->
+<section>
+  <div class="stage"><span class="badge" style="background:var(--green)">3</span>
+    <h2>그래서, 아끼는 법 (효과 큰 순서)</h2></div>
+  <p class="lead">위에서부터 효과가 커요. 1~2번만 지켜도 절반 넘게 줄어듭니다.</p>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">01</span>
+      <span class="tip-title">쉬운 일은 저렴한 AI한테 맡기기</span>
+      <span class="tip-save">최대 −70%</span></div>
+    <p>AI에도 <b>등급</b>이 있어요. 똑똑하지만 비싼 AI가 있고, 덜 비싸지만 단순 작업엔 충분한 AI가 있죠.
+      모든 일을 최고급 AI한테 시킬 필요가 없습니다.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>편지 봉투에 우표 붙이는 일까지 변호사한테 시키면 돈이 아깝죠.
+        어려운 판단은 변호사한테, 단순 심부름은 아르바이트한테 나눠 맡기는 거예요.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>게임 설계와 까다로운 물리 계산은 비싼 AI, 테스트 돌리고 결과 확인하는 단순 작업은 저렴한 AI로
+        나눴다면 — 품질은 그대로면서 <b>2만원짜리가 5~6천원</b>이 됐을 거예요.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">02</span>
+      <span class="tip-title">확인은 '사진' 말고 '숫자'로</span>
+      <span class="tip-save">−30% 이상</span></div>
+    <p>화면을 사진(스크린샷)으로 찍어 확인하면 글자 수가 확 늘어 비쌉니다.
+      대신 <b>"점수 100점, 목숨 3개, 위치 맞음" 같은 숫자 요약</b>으로 확인하면 훨씬 쌉니다.
+      사진은 정말 눈으로 봐야 할 때만.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>방 정리 다 됐는지 확인할 때, 방 사진을 하나하나 찍어 보내는 대신
+        "다 치웠어" 한마디면 되는 것과 같아요. 훨씬 간단하죠.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>실제로 사다리·점프·점수 확인은 전부 숫자로 했고, 사진은 화면 검수용으로 꼭 필요한
+        몇 장만 썼어요. 이 습관 하나로 이미 큰 비용을 아낀 셈입니다.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">03</span>
+      <span class="tip-title">'같은 내용 또 읽기' 할인 활용하기</span>
+      <span class="tip-save">−80% (반복분)</span></div>
+    <p>AI에는 <b>방금 읽은 내용을 또 읽을 때 90% 깎아주는 할인</b>이 있어요(전문용어로 '캐싱').
+      그래서 대화를 잘게 끊어 새로 시작하지 말고 <b>하던 걸 쭉 이어서</b> 하는 게 이득입니다.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>단골 카페에서 "늘 먹던 걸로요" 하면 주문을 처음부터 설명 안 해도 되잖아요.
+        AI도 아는 내용을 또 마주치면 값을 확 깎아줍니다.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>이번 세션은 이 할인이 자동으로 적용돼서, 대화가 길었는데도 이 할인이 없었다면
+        들었을 값의 <b>3분의 1 수준</b>에서 막혔어요.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">04</span>
+      <span class="tip-title">계획 먼저 정하고 한 번에 만들기</span>
+      <span class="tip-save">재작업 −50%</span></div>
+    <p>뭘 만들지 <b>미리 정해두면</b> 나중에 고치는 횟수가 확 줍니다. 고칠 때마다 대화 전체를
+      다시 읽는다는 것, 기억나시죠? 그러니 고치는 횟수 자체를 줄이는 게 돈입니다.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>집 지을 때 설계도 없이 벽 세우고 부수길 반복하면 공사비가 두 배로 들죠.
+        도면을 먼저 그리면 한 번에 깔끔하게 올라갑니다.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>처음에 "어떤 게임인지, 몇 판인지" 두 가지를 먼저 여쭤본 게 바로 이거예요.
+        그 덕에 엉뚱한 걸 만들었다 갈아엎는 비싼 재작업을 피했습니다.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">05</span>
+      <span class="tip-title">일 끝나면 '짐' 덜고 새로 시작하기</span>
+      <span class="tip-save">긴 작업에 유리</span></div>
+    <p>대화가 아주 길어지면 옛날에 나눈 지난 이야기까지 매번 짊어지고 다녀요.
+      한 덩어리가 끝나면 <b>결과물과 짧은 요약만 챙겨 새 대화로 넘어가는 것</b>이 더 쌉니다.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>책상에 서류가 산더미면 뭘 찾을 때마다 다 뒤적여야 하죠.
+        끝난 서류는 치우고 필요한 것만 남기면 일이 가벼워집니다.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>'게임 완성'과 '문서 정리'는 별개 작업이라, 이런 걸 각각 새로 시작하면
+        지난 테스트 기록 같은 무거운 짐을 안 지고 갈 수 있어요.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">06</span>
+      <span class="tip-title">급하지 않으면 몰아서 반값</span>
+      <span class="tip-save">−50%</span></div>
+    <p>지금 당장 답이 필요 없는 일(대량 작업 등)은 <b>몰아서 맡기면 반값</b>으로 해주는
+      방식이 있어요(전문용어로 '배치'). 대화하듯 즉답이 필요할 땐 못 쓰지만, 뭉텅이 작업엔 딱입니다.</p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>택배도 '오늘 꼭' 대신 '아무 때나 알뜰배송'을 고르면 싸지죠. 똑같은 원리예요.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>게임처럼 대화하며 즉석에서 고치는 작업엔 안 맞아요. 하지만 "이런 게임 30개를
+        한꺼번에" 같은 대량 작업이라면 이걸로 반값이 됩니다.</p></div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-head"><span class="tip-no">07</span>
+      <span class="tip-title">한 번 만든 '뼈대' 재사용하기</span>
+      <span class="tip-save">다음 편 −80%</span></div>
+    <p>"비슷한 걸 또 만든다"면 이게 제일 큽니다. 이번에 만든 그림 그리는 방식, 글자 표시,
+      캐릭터 움직임·충돌 처리 같은 <b>공통 뼈대는 다른 게임에도 그대로 쓸 수 있어요.</b></p>
+    <div class="ex"><span class="tag">비유</span>
+      <p>붕어빵 틀을 한 번 만들어 두면, 그다음부턴 반죽만 부으면 계속 구워낼 수 있죠.
+        틀 만드는 값은 처음 한 번만 듭니다.</p></div>
+    <div class="kk"><span class="tag">킹콩이라면</span>
+      <p>킹콩에 쓴 뼈대는 벽돌깨기·갤러그 같은 다음 게임에 재활용돼요. 그러면 두 번째 게임부터는
+        <b>'레벨과 규칙'만</b> 새로 만들면 되니, 첫 게임의 10~20% 값이면 됩니다.</p></div>
+  </div>
+</section>
+
+<!-- 3.5부: 단계별 추천 모델 -->
+<section>
+  <div class="stage"><span class="badge" style="background:var(--yellow)">M</span>
+    <h2>단계별 추천 클로드 모델</h2></div>
+  <p class="lead">위 1번 팁(등급 섞기)을 실제 클로드 모델로 옮기면 이래요. 핵심은 하나 —
+    <strong>어려운 판단엔 똑똑한 모델, 반복·단순 작업엔 저렴한 모델.</strong></p>
+
+  <table class="tbl">
+    <tr><th>단계</th><th>추천 모델</th><th>왜 그런가</th></tr>
+    <tr>
+      <td>설계 · 기획<br><span class="cell-sub">구조 잡기·어려운 판단</span></td>
+      <td><b>Opus 4.8</b><br><span class="cell-sub">아주 복잡하면 Fable 5</span></td>
+      <td>방향을 정하는 단계라 여기서 틀리면 재작업이 제일 비싸요. 추론이 가장 중요.</td>
+    </tr>
+    <tr>
+      <td>핵심 제작<br><span class="cell-sub">코드·글 실제 작성</span></td>
+      <td><b>Sonnet 5</b><br><span class="cell-sub">어려운 대목만 Opus 4.8</span></td>
+      <td>성능·비용 균형이 가장 좋아 대부분의 작업엔 이걸로 충분해요.</td>
+    </tr>
+    <tr>
+      <td>테스트 · 검증<br><span class="cell-sub">실행·결과 확인·버그 찾기</span></td>
+      <td><b>Haiku 4.5</b><br><span class="cell-sub">까다로우면 Sonnet 5</span></td>
+      <td>반복이 많아 값이 쌓이는 구간이라, 저렴한 모델이 유리해요.</td>
+    </tr>
+    <tr>
+      <td>단순 수정<br><span class="cell-sub">형식·이름 바꾸기 등</span></td>
+      <td><b>Haiku 4.5</b></td>
+      <td>기계적인 일이라 똑똑함이 굳이 필요 없어요.</td>
+    </tr>
+    <tr class="best">
+      <td>대량 반복<br><span class="cell-sub">같은 작업 수십 개</span></td>
+      <td><b>Haiku 4.5</b> + 배치</td>
+      <td>저렴한 모델에 ‘몰아서 반값’(6번)까지 겹치면 최저가예요.</td>
+    </tr>
+  </table>
+
+  <div class="kk" style="margin-top:16px"><span class="tag">딱 하나만 고른다면</span>
+    <p><b>Sonnet 5</b> — 코딩·글쓰기 대부분을 값싸게 소화하는 가성비 올라운더예요.
+      여기서 시작해, 정말 어려운 대목만 <b>Opus 4.8</b>로 올리는 게 실전에서 제일 무난합니다.</p></div>
+
+  <p class="fign" style="margin-top:14px">※ 가격(100만 토큰당): Fable 5 $10/$50 · Opus 4.8 $5/$25 ·
+    Sonnet 5 $2/$10(8/31까지 프로모, 이후 $3/$15) · Haiku 4.5 $1/$5 — 2026년 7월 기준.</p>
+</section>
+
+<!-- 4부: 요약 -->
+<section>
+  <div class="stage"><span class="badge" style="background:var(--cyan)">✓</span>
+    <h2>한눈에 정리</h2></div>
+  <p class="lead">같은 킹콩을 다시 만든다고 했을 때, 방법에 따라 값이 이렇게 달라집니다.</p>
+
+  <div class="figure">
+    <div class="fig-title">방법별 예상 비용 (킹콩 한 편 기준)</div>
+    <p class="fig-note">막대가 짧을수록 저렴 · 원화는 대략적인 환산</p>
+    <div class="bars">
+      <div class="barrow">
+        <div class="barlab">이번처럼<b>최고급 AI로만</b></div>
+        <div class="bartrack"><div class="barfill" style="width:100%;background:var(--d-red)">약 2만원</div></div>
+      </div>
+      <div class="barrow">
+        <div class="barlab">등급 섞기<b>어려운 것만 고급</b></div>
+        <div class="bartrack"><div class="barfill" style="width:40%;background:var(--d-yellow)">약 8천원</div></div>
+      </div>
+      <div class="barrow">
+        <div class="barlab">전부 저렴하게<b>+ 숫자로 확인</b></div>
+        <div class="bartrack"><div class="barfill" style="width:22%;background:var(--d-blue)">약 4천원</div></div>
+      </div>
+      <div class="barrow">
+        <div class="barlab">뼈대 재사용<b>두 번째 게임부터</b></div>
+        <div class="bartrack"><div class="barfill" style="width:11%;background:var(--d-blue)">약 2천원</div></div>
+      </div>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <tr><th>상황</th><th>이렇게 하세요</th></tr>
+    <tr><td>게임 하나를<br>처음 만든다</td><td><b>계획 먼저</b> 정하고(4번) · <b>확인은 숫자로</b>(2번) · <b>대화는 쭉 이어서</b>(3번)</td></tr>
+    <tr><td>단순 작업이<br>많이 섞여 있다</td><td><b>등급을 섞어</b> 쓰기(1번) — 효과가 가장 큼</td></tr>
+    <tr class="best"><td>비슷한 걸<br>여러 개 만든다</td><td><b>뼈대를 재사용</b>(7번) · 급하지 않으면 <b>몰아서 반값</b>(6번)</td></tr>
+  </table>
+
+  <p style="margin-top:20px">정리하면, 다음에 이런 걸 또 만들 때
+    <strong>계획 먼저 + 저렴한 AI 섞기 + 숫자로 확인</strong> 세 가지만 지켜도
+    <span class="hiy">첫 편을 훨씬 싸게</span> 만들 수 있고,
+    <strong>한 번 만든 뼈대를 재활용</strong>하면
+    <span class="hi">두 번째 편부터는 값이 뚝 떨어집니다.</span></p>
+</section>
+
+<div class="kicker">KING KONG · 25M — 50M — 75M — 100M</div>
+<p class="disc">※ 금액은 이번 킹콩 작업을 기준으로 한 대략적인 추정이에요. 실제 값은 만드는 규모와 그날 요금에 따라 달라집니다.<br>
+가격·모델 기준: 2026년 7월 · <b style="color:var(--ink2)">최종 업데이트: 2026-07-16</b></p>
+
+</div>
+</body>
+</html>

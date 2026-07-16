@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 비용 아끼는 법 — 가이드 & 계산기</title>
+<style>
+  :root{--bg:#0c0c14;--panel:#171722;--line:#2e2e42;--ink:#e6e6ef;--ink2:#b0b0c4;
+    --cyan:#37c8f0;--yellow:#ffd23c;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);min-height:100vh;}
+  body{font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(ellipse at 50% -10%,#1a1a2e 0%,#0c0c14 60%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;padding:40px 18px;line-height:1.6;}
+  h1{font-weight:900;font-size:clamp(24px,5vw,34px);letter-spacing:1px;text-align:center;margin:0;
+    color:var(--yellow);text-shadow:0 0 18px rgba(255,210,60,.4),3px 3px 0 #6b5200;}
+  .sub{color:var(--ink2);text-align:center;margin:12px 0 30px;font-size:15px;max-width:440px;}
+  .cards{display:grid;gap:16px;width:100%;max-width:440px;}
+  a.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:22px 24px;transition:.15s;box-shadow:0 6px 30px rgba(0,0,0,.3);}
+  a.card:hover{border-color:var(--cyan);transform:translateY(-2px);}
+  a.card h2{margin:0 0 6px;font-size:19px;color:#fff;}
+  a.card p{margin:0;font-size:14.5px;color:var(--ink2);}
+  a.card .go{color:var(--cyan);font-size:13px;font-weight:700;margin-top:10px;display:inline-block;}
+  .foot{color:#7c7c94;font-size:12.5px;margin-top:28px;text-align:center;}
+</style>
+</head>
+<body>
+  <h1>AI로 만들 때 돈 아끼는 법</h1>
+  <p class="sub">어려운 용어 없이 일상 비유로 정리한 가이드와, 골라서 견적 내는 계산기</p>
+  <div class="cards">
+    <a class="card" href="guide.html">
+      <h2>📄 비용 절감 가이드</h2>
+      <p>토큰·캐싱을 택시 미터기·단골 카페에 빗대 풀고, 절감법 7가지 + 단계별 추천 모델까지.</p>
+      <span class="go">읽어보기 →</span>
+    </a>
+    <a class="card" href="calculator.html">
+      <h2>🧮 비용 계산기</h2>
+      <p>프로젝트 종류·분량·모델 등 5가지만 고르면 예상 비용과 맞춤 절감팁이 바로.</p>
+      <span class="go">계산해보기 →</span>
+    </a>
+  </div>
+  <div class="foot">MIT © 2026 Joonmo-Ahn · 최종 업데이트 2026-07-16</div>
+</body>
+</html>

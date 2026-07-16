@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 비용 계산기 — 어떤 프로젝트든</title>
+<style>
+  :root{
+    --bg:#0c0c14; --panel:#171722; --panel2:#1f1f2e; --line:#2e2e42;
+    --ink:#e6e6ef; --ink2:#b0b0c4; --muted:#7c7c94;
+    --red:#ff5147; --yellow:#ffd23c; --cyan:#37c8f0; --green:#5ce08a;
+    --d-blue:#3987e5; --d-yellow:#c98500; --d-red:#e66767;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);}
+  body{
+    font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+    color:var(--ink);line-height:1.7;font-size:16px;
+    background:radial-gradient(ellipse at 50% -10%,#1a1a2e 0%,#0c0c14 60%);
+    padding:0 16px 70px;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  header{text-align:center;padding:40px 0 22px;}
+  .marq{font-weight:900;font-size:clamp(24px,5.5vw,36px);letter-spacing:2px;margin:0;line-height:1.2;
+    color:var(--cyan);text-shadow:0 0 18px rgba(55,200,240,.45),3px 3px 0 #0a3a4a;}
+  .marq b{color:var(--yellow);text-shadow:0 0 18px rgba(255,210,60,.5),3px 3px 0 #6b5200;}
+  .sub{color:var(--ink2);margin-top:12px;font-size:15px;}
+
+  section{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:22px 22px 24px;margin:16px 0;box-shadow:0 6px 30px rgba(0,0,0,.3);}
+  .q{font-size:14px;font-weight:800;color:var(--cyan);letter-spacing:.3px;margin:0 0 4px;}
+  .qsub{font-size:12.5px;color:var(--muted);margin:0 0 10px;}
+  .row{margin-bottom:18px;}
+  .row:last-child{margin-bottom:0;}
+
+  .seg{display:flex;flex-wrap:wrap;gap:8px;}
+  .seg button{flex:1 1 auto;min-width:88px;background:var(--panel2);color:var(--ink2);
+    border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:.12s;line-height:1.25;}
+  .seg button small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;}
+  .seg button:hover{border-color:#454565;}
+  .seg button.on{background:#0e2233;border-color:var(--cyan);color:#fff;box-shadow:0 0 0 1px var(--cyan) inset;}
+  .seg button.on small{color:var(--cyan);}
+  .seg.red button.on{background:#2a1010;border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;}
+  .seg.red button.on small{color:var(--red);}
+  .seg.yel button.on{background:#241d08;border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow) inset;}
+  .seg.yel button.on small{color:var(--yellow);}
+
+  .toggle{display:flex;gap:8px;}
+  .toggle button{flex:1;background:var(--panel2);color:var(--ink2);border:1px solid var(--line);
+    border-radius:10px;padding:10px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .toggle button.on{background:#0e1c12;border-color:var(--green);color:#fff;box-shadow:0 0 0 1px var(--green) inset;}
+
+  /* 결과 패널 */
+  .result{background:linear-gradient(180deg,#141420,#101018);border:1px solid var(--line);}
+  .big{text-align:center;padding:6px 0 2px;}
+  .big .won{font-size:clamp(38px,9vw,58px);font-weight:900;color:#fff;line-height:1;
+    letter-spacing:-1px;font-variant-numeric:tabular-nums;}
+  .big .usd{font-size:16px;color:var(--cyan);font-weight:700;margin-top:8px;}
+  .big .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .toks{display:flex;gap:10px;margin:16px 0 4px;}
+  .tok{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;text-align:center;}
+  .tok .k{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;}
+  .tok .v{font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:1px;}
+  .tok .u{font-size:11px;color:var(--muted);}
+
+  .figt{font-size:13px;font-weight:800;color:var(--ink);margin:20px 0 3px;}
+  .fign{font-size:12px;color:var(--muted);margin:0 0 10px;}
+  .propbar{display:flex;height:38px;border-radius:8px;overflow:hidden;gap:2px;background:var(--bg);}
+  .propbar>div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;
+    color:#fff;min-width:0;transition:flex .25s;overflow:hidden;white-space:nowrap;}
+  .leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;font-size:13px;color:var(--ink2);}
+  .leg span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:11px;height:11px;border-radius:3px;flex:none;}
+
+  .tips{margin:18px 0 0;padding:16px 18px;background:#101020;border-left:4px solid var(--yellow);
+    border-radius:0 12px 12px 0;}
+  .tips h4{margin:0 0 8px;font-size:14px;color:var(--yellow);font-weight:800;}
+  .tips ul{margin:0;padding-left:18px;}
+  .tips li{margin:6px 0;font-size:14.5px;color:var(--ink);}
+  .tips li b{color:#fff;}
+
+  .rec{background:#101020;border:1px solid var(--line);border-radius:12px;padding:8px 6px;}
+  .rec .rrow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline;
+    padding:8px 12px;border-bottom:1px solid var(--line);}
+  .rec .rrow:last-child{border-bottom:none;}
+  .rec .rrow b{font-size:13.5px;color:var(--cyan);}
+  .rec .rrow span{font-size:13.5px;color:var(--ink);}
+  .rec .rrow span em{color:var(--muted);font-style:normal;font-size:12.5px;}
+  .onerec{margin:12px 2px 0;font-size:13.5px;color:var(--ink2);text-align:center;}
+  .onerec b{color:var(--yellow);}
+
+  .disc{color:var(--muted);font-size:12px;margin:16px 2px 0;text-align:center;line-height:1.6;}
+  .kicker{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;letter-spacing:.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1 class="marq">AI 비용 계산기<b> $</b></h1>
+  <div class="sub">게임뿐 아니라 <b style="color:#fff">문서·리서치·엑셀</b> 등 어떤 작업이든 — 골라서 견적 내보세요</div>
+</header>
+
+<section>
+  <div class="row">
+    <p class="q">1. 무엇을 만드나요?</p>
+    <p class="qsub">일의 성격에 따라 돈이 쏠리는 곳이 달라요</p>
+    <div class="seg" id="type"></div>
+  </div>
+  <div class="row">
+    <p class="q">2. 대략 분량은?</p>
+    <div class="seg yel" id="size"></div>
+  </div>
+  <div class="row">
+    <p class="q">3. 만들고 고치는 확인을 얼마나 반복하나요?</p>
+    <p class="qsub">테스트·수정을 많이 돌릴수록 비용이 올라가요</p>
+    <div class="seg red" id="verify"></div>
+  </div>
+  <div class="row">
+    <p class="q">4. 어떤 AI 등급으로?</p>
+    <p class="qsub">어려운 판단은 위 등급, 반복·단순 작업은 아래 등급으로 섞으면 가장 저렴해요</p>
+    <div class="seg" id="model"></div>
+  </div>
+  <div class="row">
+    <p class="q">5. 대화를 이어서 하나요? (캐싱)</p>
+    <p class="qsub">잘게 끊지 않고 쭉 이어가면 다시 읽는 값이 90% 깎여요</p>
+    <div class="toggle" id="cache"></div>
+  </div>
+</section>
+
+<section class="result">
+  <div class="big">
+    <div class="won" id="won">–</div>
+    <div class="usd" id="usd">–</div>
+    <div class="cap">이 작업 한 번의 대략적인 예상 비용</div>
+  </div>
+  <div class="toks">
+    <div class="tok"><div class="k">읽기 (입력)</div><div class="v" id="tin">–</div><div class="u">토큰</div></div>
+    <div class="tok"><div class="k">쓰기 (출력)</div><div class="v" id="tout">–</div><div class="u">토큰</div></div>
+  </div>
+
+  <div class="figt">돈이 어디에 쏠리나</div>
+  <p class="fign">이 설정에서 비용이 나뉘는 비율</p>
+  <div class="propbar" id="bar"></div>
+  <div class="leg">
+    <span><i class="dot" style="background:var(--d-blue)"></i>만들기</span>
+    <span><i class="dot" style="background:var(--d-red)"></i>확인 반복</span>
+    <span><i class="dot" style="background:var(--d-yellow)"></i>다시 읽기</span>
+  </div>
+
+  <div class="tips">
+    <h4>이 작업에 맞는 절감 팁</h4>
+    <ul id="tips"></ul>
+  </div>
+</section>
+
+<section>
+  <p class="q" style="margin-bottom:10px">단계별 추천 클로드 모델</p>
+  <div class="rec">
+    <div class="rrow"><b>설계·기획</b><span>Opus 4.8 <em>· 최난도는 Fable 5</em></span></div>
+    <div class="rrow"><b>핵심 제작</b><span>Sonnet 5 <em>· 어려운 대목만 Opus 4.8</em></span></div>
+    <div class="rrow"><b>테스트·검증</b><span>Haiku 4.5 <em>· 까다로우면 Sonnet 5</em></span></div>
+    <div class="rrow"><b>단순 수정</b><span>Haiku 4.5</span></div>
+    <div class="rrow"><b>대량 반복</b><span>Haiku 4.5 <em>+ 배치(반값)</em></span></div>
+  </div>
+  <p class="onerec">딱 하나만 고른다면 <b>Sonnet 5</b> — 가성비 올라운더예요.</p>
+</section>
+
+<p class="disc">※ 실시간 계량기가 아니라 <b>어림 견적</b>이에요. 실제 값은 만드는 규모·그날 요금·환율에 따라 달라집니다.<br>
+가격·모델 기준: 2026년 7월 · 환율 약 1,350원/$ · 캐싱 할인 90% 반영 · <b style="color:var(--ink2)">최종 업데이트: 2026-07-16</b></p>
+<div class="kicker">KING KONG 프로젝트에서 이어짐 · 어떤 프로젝트에나 재사용하세요</div>
+
+</div>
+
+<script>
+'use strict';
+const KRW = 1350;
+
+// 프로젝트 종류별 비용 프로필 (보통 분량 기준, 단위: 1,000토큰)
+// makeOut=만드는 출력, verifyOut=확인반복 출력, rereadIn=다시읽는 입력
+const TYPES = {
+  game:     {name:'게임·코드', sub:'확인 반복 큼', makeOut:40, verifyOut:60, rereadIn:4000},
+  doc:      {name:'문서·보고서', sub:'써내는 출력 큼', makeOut:75, verifyOut:12, rereadIn:1400},
+  research: {name:'리서치·조사', sub:'읽는 입력 큼', makeOut:35, verifyOut:10, rereadIn:3200},
+  data:     {name:'엑셀·데이터', sub:'데이터 읽기 큼', makeOut:30, verifyOut:20, rereadIn:2600},
+  slides:   {name:'슬라이드', sub:'구성·확인 반반', makeOut:45, verifyOut:18, rereadIn:1900},
+};
+const SIZES = {
+  small:  {name:'작음', sub:'간단·짧게', f:0.4},
+  medium: {name:'보통', sub:'평범한 규모', f:1.0},
+  large:  {name:'큼', sub:'복잡·길게', f:2.2},
+};
+const VERIFY = {
+  low:  {name:'적음', sub:'한두 번', f:0.4},
+  mid:  {name:'보통', sub:'몇 번', f:1.0},
+  high: {name:'많음', sub:'계속 돌림', f:1.8},
+};
+const MODELS = {
+  fable:  {name:'Fable 5', sub:'최난도 판단', in:10, out:50, cache:1.0},
+  opus:   {name:'Opus 4.8', sub:'설계·핵심제작', in:5, out:25, cache:0.5},
+  sonnet: {name:'Sonnet 5', sub:'가성비 올라운더', in:2, out:10, cache:0.2},
+  haiku:  {name:'Haiku 4.5', sub:'테스트·단순작업', in:1, out:5, cache:0.1},
+};
+
+const state = {type:'game', size:'medium', verify:'mid', model:'fable', cache:true};
+
+function seg(id, data, key){
+  const box = document.getElementById(id);
+  box.innerHTML = '';
+  for(const k in data){
+    const b = document.createElement('button');
+    b.innerHTML = data[k].name + (data[k].sub? '<small>'+data[k].sub+'</small>':'');
+    if(state[key]===k) b.classList.add('on');
+    b.onclick = ()=>{ state[key]=k; seg(id,data,key); calc(); };
+    box.appendChild(b);
+  }
+}
+function toggleCache(){
+  const box = document.getElementById('cache');
+  box.innerHTML = '';
+  [['true','이어서 (캐싱 켬)'],['false','매번 새로 (캐싱 끔)']].forEach(([v,label])=>{
+    const b = document.createElement('button');
+    b.textContent = label;
+    if(String(state.cache)===v) b.classList.add('on');
+    b.onclick = ()=>{ state.cache = (v==='true'); toggleCache(); calc(); };
+    box.appendChild(b);
+  });
+}
+
+function won(usd){
+  let w = usd*KRW;
+  let r = w<2000 ? Math.round(w/100)*100 : Math.round(w/500)*500;
+  return r.toLocaleString('ko-KR')+'원';
+}
+function usdFmt(u){ return '$'+(u<10? u.toFixed(1) : Math.round(u)); }
+function kTok(kt){
+  if(kt>=1000) return (kt/1000).toFixed(kt>=10000?0:1)+'M';
+  return Math.round(kt)+'K';
+}
+
+function calc(){
+  const t=TYPES[state.type], s=SIZES[state.size].f, v=VERIFY[state.verify].f, m=MODELS[state.model];
+  const makeOutK   = t.makeOut * s;
+  const verifyOutK = t.verifyOut * v * s;
+  const rereadInK  = t.rereadIn * s * (1 + (v-1)*0.15);
+  const outK = makeOutK + verifyOutK;
+
+  const makeCost   = makeOutK   *1000 * m.out /1e6;
+  const verifyCost = verifyOutK *1000 * m.out /1e6;
+  let rereadCost;
+  if(state.cache) rereadCost = rereadInK*1000*0.9*m.cache/1e6 + rereadInK*1000*0.1*m.in/1e6;
+  else            rereadCost = rereadInK*1000*m.in/1e6;
+  const total = makeCost + verifyCost + rereadCost;
+
+  document.getElementById('won').textContent = won(total);
+  document.getElementById('usd').textContent = '≈ '+usdFmt(total);
+  document.getElementById('tin').textContent  = kTok(rereadInK);
+  document.getElementById('tout').textContent = kTok(outK);
+
+  const sum = makeCost+verifyCost+rereadCost || 1;
+  const pm=makeCost/sum*100, pv=verifyCost/sum*100, pr=rereadCost/sum*100;
+  const bar = document.getElementById('bar');
+  bar.innerHTML =
+    '<div style="flex:'+pm+';background:var(--d-blue)">'+(pm>=12?Math.round(pm)+'%':'')+'</div>'+
+    '<div style="flex:'+pv+';background:var(--d-red)">'+(pv>=12?Math.round(pv)+'%':'')+'</div>'+
+    '<div style="flex:'+pr+';background:var(--d-yellow)">'+(pr>=12?Math.round(pr)+'%':'')+'</div>';
+
+  // 맞춤 팁
+  const tips=[];
+  if(state.model==='fable'||state.model==='opus')
+    tips.push('<b>단순 작업은 저렴한 AI로</b> — 어려운 판단만 지금 등급에 맡기고 나머지를 Sonnet·Haiku로 섞으면 가장 크게 절감돼요.');
+  if(state.verify==='high')
+    tips.push('<b>확인은 숫자로</b> — 화면 사진 대신 "점수·개수·위치" 같은 숫자 요약으로 확인하면 확 줄어요.');
+  if(!state.cache)
+    tips.push('<b>대화를 이어서</b> — 잘게 끊지 말고 쭉 이어가면 다시 읽는 값이 90% 깎여요.');
+  if(pr>=45)
+    tips.push('<b>계획 먼저</b> — 만들 걸 미리 정해두면 고치는 횟수가 줄어, 지금 제일 큰 ‘다시 읽기’ 값이 내려가요.');
+  if(state.type==='research')
+    tips.push('<b>읽은 자료 재활용</b> — 꼭 필요한 출처만 읽고 한 번 읽은 건 다시 안 읽게 하면 입력이 줄어요.');
+  if(state.type==='doc'||state.type==='slides')
+    tips.push('<b>틀을 먼저 잡기</b> — 목차·구성을 확정한 뒤 살을 붙이면 다시 쓰는 출력이 줄어요.');
+  if(state.size==='large')
+    tips.push('<b>짐 덜기</b> — 큰 작업은 단계가 끝날 때마다 요약만 챙겨 새로 시작하면 가벼워져요.');
+  tips.push('<b>뼈대 재사용</b> — 비슷한 걸 또 만들면 이번 결과를 재활용해 두 번째부터 값이 뚝 떨어져요.');
+
+  document.getElementById('tips').innerHTML = tips.map(x=>'<li>'+x+'</li>').join('');
+}
+
+seg('type', TYPES, 'type');
+seg('size', SIZES, 'size');
+seg('verify', VERIFY, 'verify');
+seg('model', MODELS, 'model');
+toggleCache();
+calc();
+</script>
+</body>
+</html>
